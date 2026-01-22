@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرر نصوص احترافي للبحوث</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --white: #ffffff;
+            --black: #000000;
+            --gray: #95a5a6;
+            --success-color: #27ae60;
+        }
+
+        body {
+            font-family: 'Amiri', serif;
+            background-color: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+            transition: background-color 0.3s;
+            overflow-x: hidden;
+        }
+
+        /* الشريط العلوي المصغر */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            height: 50px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+        }
+
+        .logo i {
+            color: var(--secondary-color);
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .toggle-tools-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .toggle-tools-btn:hover {
+            background-color: #2980b9;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            font-size: 13px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        /* منطقة الكتابة */
+        .writing-area {
+            margin-top: 50px;
+            height: calc(100vh - 50px);
+            background-color: white;
+            transition: all 0.3s;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .editor {
+            width: 100%;
+            height: 100%;
+            padding: 30px;
+            font-size: 20px;
+            line-height: 1.8;
+            outline: none;
+            border: none;
+            resize: none;
+            overflow-y: auto;
+            font-family: 'Amiri', serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .editor:focus {
+            outline: none;
+        }
+
+        /* شريط الأدوات المنزلق */
+        .tools-panel {
+            position: fixed;
+            top: 50px;
+            right: 0;
+            left: 0;
+            background-color: white;
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            transform: translateY(-100%);
+            transition: transform 0.4s ease;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tools-panel.show {
+            transform: translateY(0);
+        }
+
+        .tools-panel.hide {
+            transform: translateY(-100%);
+        }
+
+        .tools-section {
+            margin-bottom: 15px;
+        }
+
+        .tools-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .tools-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .tool-btn.active {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        select.tool-btn {
+            min-width: 120px;
+            padding: 8px;
+        }
+
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .theme-btn {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .theme-light {
+            background-color: white;
+            color: #333;
+        }
+
+        .theme-dark {
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .theme-sepia {
+            background-color: #f4ecd8;
+            color: #5b4636;
+        }
+
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* نافذة اختيار الخط */
+        .font-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .font-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: var(--primary-color);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .font-option {
+            padding: 12px;
+            margin: 5px 0;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .font-option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .font-option.active {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        .font-arabic {
+            font-family: 'Amiri', serif;
+        }
+
+        .font-arabic2 {
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .font-english {
+            font-family: 'Roboto', sans-serif;
+        }
+
+        .font-english2 {
+            font-family: 'Open Sans', sans-serif;
+        }
+
+        /* الثيمات */
+        .theme-white { background-color: white; color: #333; }
+        .theme-black { background-color: #1a1a1a; color: #f0f0f0; }
+        .theme-sepia-editor { background-color: #f4ecd8; color: #5b4636; }
+        .theme-blue { background-color: #e8f4f8; color: #2c3e50; }
+        .theme-green { background-color: #f0f8eb; color: #2c502c; }
+
+        /* رسالة الحفظ */
+        .save-message {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .save-message.show {
+            display: flex;
+        }
+
+        /* أحجام الخطوط */
+        .font-small { font-size: 16px; }
+        .font-medium { font-size: 20px; }
+        .font-large { font-size: 24px; }
+        .font-xlarge { font-size: 28px; }
+
+        /* التجاوب مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .top-bar {
+                padding: 8px 10px;
+            }
+
+            .logo span {
+                display: none;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-item {
+                font-size: 12px;
+            }
+
+            .editor {
+                padding: 20px 15px;
+                font-size: 18px;
+            }
+
+            .tools-row {
+                justify-content: center;
+            }
+
+            .toggle-tools-btn span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .editor {
+                font-size: 16px;
+                padding: 15px 10px;
+            }
+
+            .tools-panel {
+                padding: 10px;
+            }
+
+            .tool-btn {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            select.tool-btn {
+                min-width: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- الشريط العلوي المصغر -->
+    <div class="top-bar">
+        <div class="logo">
+            <i class="fas fa-file-alt"></i>
+            <span>محرر البحوث</span>
+        </div>
+        
+        <div class="top-controls">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">كلمات</span>
+                    <span class="stat-value" id="wordCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">أحرف</span>
+                    <span class="stat-value" id="charCount">0</span>
+                </div>
+            </div>
+            
+            <button class="toggle-tools-btn" id="toggleToolsBtn">
+                <i class="fas fa-sliders-h"></i>
+                <span>أدوات التحكم</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- شاشة الكتابة النظيفة -->
+    <div class="writing-area" id="writingArea">
+        <div 
+            class="editor theme-white" 
+            id="editor" 
+            contenteditable="true" 
+            placeholder="ابدأ كتابة بحثك هنا... يمكنك لصق نصوص طويلة من أي مصدر"
+            spellcheck="true"
+        >
+        </div>
+    </div>
+
+    <!-- شريط الأدوات المنزلق -->
+    <div class="tools-panel hide" id="toolsPanel">
+        <!-- تنسيق النص -->
+        <div class="tools-section">
+            <div class="section-title">تنسيق النص</div>
+            <div class="tools-row">
+                <button class="tool-btn" id="boldBtn" title="عريض">
+                    <i class="fas fa-bold"></i>
+                </button>
+                <button class="tool-btn" id="italicBtn" title="مائل">
+                    <i class="fas fa-italic"></i>
+                </button>
+                <button class="tool-btn" id="underlineBtn" title="تحته خط">
+                    <i class="fas fa-underline"></i>
+                </button>
+                <button class="tool-btn" id="alignRightBtn" title="محاذاة لليمين">
+                    <i class="fas fa-align-right"></i>
+                </button>
+                <button class="tool-btn" id="alignCenterBtn" title="محاذاة للوسط">
+                    <i class="fas fa-align-center"></i>
+                </button>
+                <button class="tool-btn" id="alignLeftBtn" title="محاذاة لليسار">
+                    <i class="fas fa-align-left"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- الخطوط -->
+        <div class="tools-section">
+            <div class="section-title">الخطوط</div>
+            <div class="tools-row">
+                <select class="tool-btn" id="fontSizeSelect">
+                    <option value="16px">صغير</option>
+                    <option value="20px" selected>متوسط</option>
+                    <option value="24px">كبير</option>
+                    <option value="28px">كبير جداً</option>
+                </select>
+                
+                <button class="tool-btn" id="fontBtn">
+                    <i class="fas fa-font"></i>
+                    <span>نوع الخط</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- الألوان -->
+        <div class="tools-section">
+            <div class="section-title">الألوان</div>
+            <div class="tools-row">
+                <input type="color" class="color-picker" id="textColorPicker" value="#000000" title="لون النص">
+                <input type="color" class="color-picker" id="highlightColorPicker" value="#ffff00" title="لون التمييز">
+            </div>
+        </div>
+
+        <!-- الخلفيات -->
+        <div class="tools-section">
+            <div class="section-title">خلفية الشاشة</div>
+            <div class="tools-row">
+                <button class="theme-btn theme-light" data-theme="theme-white">
+                    <i class="fas fa-sun"></i> فاتح
+                </button>
+                <button class="theme-btn theme-dark" data-theme="theme-black">
+                    <i class="fas fa-moon"></i> داكن
+                </button>
+                <button class="theme-btn theme-sepia" data-theme="theme-sepia-editor">
+                    <i class="fas fa-seedling"></i> سيبيا
+                </button>
+                <button class="theme-btn" data-theme="theme-blue" style="background-color: #e8f4f8; color: #2c3e50;">
+                    <i class="fas fa-tint"></i> أزرق
+                </button>
+                <button class="theme-btn" data-theme="theme-green" style="background-color: #f0f8eb; color: #2c502c;">
+                    <i class="fas fa-leaf"></i> أخضر
+                </button>
+            </div>
+        </div>
+
+        <!-- أدوات إضافية -->
+        <div class="tools-section">
+            <div class="section-title">أدوات إضافية</div>
+            <div class="tools-row">
+                <button class="tool-btn" id="clearBtn" title="مسح الكل">
+                    <i class="fas fa-trash"></i>
+                    <span>مسح</span>
+                </button>
+                <button class="tool-btn" id="printBtn" title="طباعة">
+                    <i class="fas fa-print"></i>
+                    <span>طباعة</span>
+                </button>
+                <button class="tool-btn" id="fullscreenBtn" title="ملء الشاشة">
+                    <i class="fas fa-expand"></i>
+                    <span>ملء الشاشة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة الحفظ -->
+    <div class="save-message" id="saveMessage">
+        <i class="fas fa-check-circle"></i>
+        <span>تم الحفظ تلقائياً</span>
+    </div>
+
+    <!-- نافذة اختيار الخط -->
+    <div class="font-modal" id="fontModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">اختيار نوع الخط</h2>
+                <button class="close-modal" id="closeFontModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h3 style="margin-bottom: 10px; color: #2c3e50;">خطوط عربية</h3>
+                <div class="font-option font-arabic active" data-font="font-arabic">
+                    <strong>أميري</strong> - خط عربي كلاسيكي مناسب للبحوث
+                </div>
+                <div class="font-option font-arabic2" data-font="font-arabic2">
+                    <strong>تاجال</strong> - خط عربي حديث وواضح
+                </div>
+                
+                <h3 style="margin-top: 20px; margin-bottom: 10px; color: #2c3e50;">خطوط إنجليزية</h3>
+                <div class="font-option font-english" data-font="font-english">
+                    <strong>Roboto</strong> - خط إنجليزي حديث
+                </div>
+                <div class="font-option font-english2" data-font="font-english2">
+                    <strong>Open Sans</strong> - خط إنجليزي سهل القراءة
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // عناصر DOM
+        const editor = document.getElementById('editor');
+        const wordCountEl = document.getElementById('wordCount');
+        const charCountEl = document.getElementById('charCount');
+        const toggleToolsBtn = document.getElementById('toggleToolsBtn');
+        const toolsPanel = document.getElementById('toolsPanel');
+        const saveMessage = document.getElementById('saveMessage');
+        
+        // أزرار الأدوات
+        const boldBtn = document.getElementById('boldBtn');
+        const italicBtn = document.getElementById('italicBtn');
+        const underlineBtn = document.getElementById('underlineBtn');
+        const fontSizeSelect = document.getElementById('fontSizeSelect');
+        const textColorPicker = document.getElementById('textColorPicker');
+        const highlightColorPicker = document.getElementById('highlightColorPicker');
+        const fontBtn = document.getElementById('fontBtn');
+        const printBtn = document.getElementById('printBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const fullscreenBtn = document.getElementById('fullscreenBtn');
+        
+        // أزرار المحاذاة
+        const alignRightBtn = document.getElementById('alignRightBtn');
+        const alignCenterBtn = document.getElementById('alignCenterBtn');
+        const alignLeftBtn = document.getElementById('alignLeftBtn');
+        
+        // النوافذ المنبثقة
+        const fontModal = document.getElementById('fontModal');
+        const closeFontModal = document.getElementById('closeFontModal');
+        
+        // المتغيرات
+        let wordCount = 0;
+        let charCount = 0;
+        let saveInterval;
+        let currentFont = 'font-arabic';
+        let currentTheme = 'theme-white';
+        let isFullscreen = false;
+        let isToolsVisible = false;
+        
+        // تهيئة المحرر
+        function initEditor() {
+            // تحميل النص المحفوظ
+            const savedText = localStorage.getItem('researchEditorContent');
+            if (savedText) {
+                editor.innerHTML = savedText;
+            }
+            
+            // تحميل الإعدادات
+            const savedFont = localStorage.getItem('researchEditorFont');
+            if (savedFont) {
+                currentFont = savedFont;
+                editor.classList.add(currentFont);
+                
+                // تفعيل الخط المختار في النافذة المنبثقة
+                document.querySelectorAll('.font-option').forEach(option => {
+                    option.classList.remove('active');
+                    if (option.dataset.font === savedFont) {
+                        option.classList.add('active');
+                    }
+                });
+            }
+            
+            const savedTheme = localStorage.getItem('researchEditorTheme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                // إزالة جميع كلاسات الثيمات
+                editor.classList.remove('theme-white', 'theme-black', 'theme-sepia-editor', 'theme-blue', 'theme-green');
+                // إضافة الثيم الحالي
+                editor.classList.add(currentTheme);
+            }
+            
+            // تحديث الإحصائيات
+            updateStats();
+            
+            // بدء مؤقت الحفظ التلقائي
+            startAutoSave();
+            
+            // إضافة نص تجريبي إذا كان المحرر فارغًا
+            setTimeout(addSampleText, 500);
+        }
+        
+        // تحديث إحصائيات النص
+        function updateStats() {
+            const text = editor.innerText.trim();
+            
+            // عدد الكلمات
+            const words = text === '' ? 0 : text.split(/\s+/).length;
+            wordCount = words;
+            wordCountEl.textContent = words;
+            
+            // عدد الأحرف
+            const chars = text.length;
+            charCount = chars;
+            charCountEl.textContent = chars;
+        }
+        
+        // بدء الحفظ التلقائي
+        function startAutoSave() {
+            saveInterval = setInterval(() => {
+                localStorage.setItem('researchEditorContent', editor.innerHTML);
+                localStorage.setItem('researchEditorFont', currentFont);
+                localStorage.setItem('researchEditorTheme', currentTheme);
+                
+                // إظهار رسالة الحفظ
+                showSaveMessage();
+            }, 15000); // حفظ كل 15 ثانية
+        }
+        
+        // إظهار رسالة الحفظ
+        function showSaveMessage() {
+            saveMessage.classList.add('show');
+            
+            // إخفاء الرسالة بعد 3 ثواني
+            setTimeout(() => {
+                saveMessage.classList.remove('show');
+            }, 3000);
+        }
+        
+        // تطبيق التنسيق
+        function formatText(command, value = null) {
+            document.execCommand(command, false, value);
+            editor.focus();
+            updateStats();
+        }
+        
+        // تبديل شريط الأدوات
+        function toggleTools() {
+            if (isToolsVisible) {
+                toolsPanel.classList.remove('show');
+                toolsPanel.classList.add('hide');
+                toggleToolsBtn.innerHTML = '<i class="fas fa-sliders-h"></i><span>أدوات التحكم</span>';
+            } else {
+                toolsPanel.classList.remove('hide');
+                toolsPanel.classList.add('show');
+                toggleToolsBtn.innerHTML = '<i class="fas fa-times"></i><span>إخفاء الأدوات</span>';
+            }
+            
+            isToolsVisible = !isToolsVisible;
+        }
+        
+        // فتح نافذة اختيار الخط
+        function openFontModal() {
+            fontModal.classList.add('show');
+        }
+        
+        // إغلاق نافذة اختيار الخط
+        function closeFontModalFunc() {
+            fontModal.classList.remove('show');
+        }
+        
+        // تغيير الخط
+        function changeFont(fontClass) {
+            // إزالة جميع خطوط النص
+            editor.classList.remove('font-arabic', 'font-arabic2', 'font-english', 'font-english2');
+            
+            // إضافة الخط الجديد
+            editor.classList.add(fontClass);
+            currentFont = fontClass;
+            
+            // تحديث الأزرار النشطة
+            document.querySelectorAll('.font-option').forEach(option => {
+                option.classList.remove('active');
+                if (option.dataset.font === fontClass) {
+                    option.classList.add('active');
+                }
+            });
+        }
+        
+        // تغيير الخلفية
+        function changeTheme(themeClass) {
+            // إزالة جميع الثيمات
+            editor.classList.remove('theme-white', 'theme-black', 'theme-sepia-editor', 'theme-blue', 'theme-green');
+            
+            // إضافة الثيم الجديد
+            editor.classList.add(themeClass);
+            currentTheme = themeClass;
+        }
+        
+        // طباعة النص
+        function printDocument() {
+            const originalContent = editor.innerHTML;
+            const printWindow = window.open('', '_blank');
+            
+            printWindow.document.write(`
+                <html dir="rtl">
+                <head>
+                    <title>طباعة البحث</title>
+                    <style>
+                        body { 
+                            font-family: 'Amiri', serif; 
+                            line-height: 1.8;
+                            padding: 20px;
+                            margin: 0;
+                        }
+                        .print-header {
+                            text-align: center;
+                            border-bottom: 2px solid #333;
+                            padding-bottom: 15px;
+                            margin-bottom: 30px;
+                        }
+                        @media print {
+                            body { padding: 0; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <h1>بحث مكتوب بواسطة المحرر الاحترافي</h1>
+                        <p>تم الطباعة في ${new Date().toLocaleDateString('ar-SA')}</p>
+                    </div>
+                    <div>${originalContent}</div>
+                    <div style="margin-top: 50px; padding-top: 20px; border-top: 1px solid #ccc; font-size: 14px; text-align: center;">
+                        <p>عدد الكلمات: ${wordCount} | عدد الأحرف: ${charCount}</p>
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            printWindow.focus();
+            
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+        }
+        
+        // مسح المحتوى
+        function clearEditor() {
+            if (confirm('هل أنت متأكد من مسح كامل النص؟')) {
+                editor.innerHTML = '';
+                updateStats();
+                showSaveMessage();
+            }
+        }
+        
+        // تبديل وضع ملء الشاشة
+        function toggleFullscreen() {
+            if (!isFullscreen) {
+                // الدخول في وضع ملء الشاشة
+                const writingArea = document.getElementById('writingArea');
+                
+                if (writingArea.requestFullscreen) {
+                    writingArea.requestFullscreen();
+                } else if (writingArea.webkitRequestFullscreen) {
+                    writingArea.webkitRequestFullscreen();
+                } else if (writingArea.msRequestFullscreen) {
+                    writingArea.msRequestFullscreen();
+                }
+                
+                fullscreenBtn.innerHTML = '<i class="fas fa-compress"></i><span>تصغير</span>';
+            } else {
+                // الخروج من وضع ملء الشاشة
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+                
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i><span>ملء الشاشة</span>';
+            }
+            
+            isFullscreen = !isFullscreen;
+        }
+        
+        // إضافة نص تجريبي للاختبار
+        function addSampleText() {
+            if (editor.innerText.trim() === '') {
+                const sampleText = `
+                    <h2 style="text-align: center; margin-bottom: 30px;">محرر نصوص احترافي لكتابة البحوث</h2>
+                    <p style="margin-bottom: 20px;">مرحبًا بك في محرر النصوص الاحترافي المصمم خصيصًا لكتابة البحوث الأكاديمية والمقالات الطويلة. هذا المحرر يوفر لك تجربة كتابة نظيفة وخالية من التشويش مع إمكانية الوصول إلى جميع أدوات التنسيق عند الحاجة.</p>
+                    
+                    <p style="margin-bottom: 20px;"><strong>كيفية الاستخدام:</strong></p>
+                    <ul style="margin-right: 20px; margin-bottom: 20px;">
+                        <li style="margin-bottom: 10px;">ابدأ الكتابة مباشرة في هذه المنطقة</li>
+                        <li style="margin-bottom: 10px;">انقر على زر "أدوات التحكم" في الأعلى لعرض شريط التنسيق</li>
+                        <li style="margin-bottom: 10px;">يمكنك لصق نصوص طويلة من أي مصدر خارجي</li>
+                        <li style="margin-bottom: 10px;">يتم الحفظ التلقائي لكل ما تكتبه</li>
+                        <li style="margin-bottom: 10px;">يمكنك تغيير الخلفية والخطوط حسب تفضيلك</li>
+                    </ul>
+                    
+                    <p style="margin-bottom: 20px;">يمكنك حذف هذا النص التجريبي والبدء في كتابة بحثك الآن. تمتع بتجربة كتابة ممتازة!</p>
+                `;
+                editor.innerHTML = sampleText;
+                updateStats();
+            }
+        }
+        
+        // تفعيل/إلغاء تفعيل أزرار التنسيق
+        function updateToolbarButtons() {
+            // التحقق من التنسيقات النشطة
+            const isBold = document.queryCommandState('bold');
+            const isItalic = document.queryCommandState('italic');
+            const isUnderline = document.queryCommandState('underline');
+            
+            // تحديث حالة الأزرار
+            boldBtn.classList.toggle('active', isBold);
+            italicBtn.classList.toggle('active', isItalic);
+            underlineBtn.classList.toggle('active', isUnderline);
+            
+            // التحقق من المحاذاة
+            const textAlign = document.queryCommandValue('justify') || 'right';
+            alignRightBtn.classList.toggle('active', textAlign === 'right');
+            alignCenterBtn.classList.toggle('active', textAlign === 'center');
+            alignLeftBtn.classList.toggle('active', textAlign === 'left');
+        }
+        
+        // الأحداث
+        editor.addEventListener('input', updateStats);
+        editor.addEventListener('keyup', updateStats);
+        editor.addEventListener('mouseup', updateToolbarButtons);
+        editor.addEventListener('paste', function(e) {
+            // السماح بلصق النص العادي فقط (إزالة التنسيق)
+            e.preventDefault();
+            const text = (e.originalEvent || e).clipboardData.getData('text/plain');
+            document.execCommand('insertText', false, text);
+            updateStats();
+        });
+        
+        // أحداث أزرار التنسيق
+        boldBtn.addEventListener('click', () => formatText('bold'));
+        italicBtn.addEventListener('click', () => formatText('italic'));
+        underlineBtn.addEventListener('click', () => formatText('underline'));
+        
+        // أحداث أزرار المحاذاة
+        alignRightBtn.addEventListener('click', () => formatText('justifyRight'));
+        alignCenterBtn.addEventListener('click', () => formatText('justifyCenter'));
+        alignLeftBtn.addEventListener('click', () => formatText('justifyLeft'));
+        
+        // أحداث أزرار الألوان
+        textColorPicker.addEventListener('change', function() {
+            formatText('foreColor', this.value);
+        });
+        
+        highlightColorPicker.addEventListener('change', function() {
+            formatText('hiliteColor', this.value);
+        });
+        
+        // حدث حجم الخط
+        fontSizeSelect.addEventListener('change', function() {
+            formatText('fontSize', this.value);
+        });
+        
+        // أحداث النوافذ المنبثقة
+        toggleToolsBtn.addEventListener('click', toggleTools);
+        fontBtn.addEventListener('click', openFontModal);
+        closeFontModal.addEventListener('click', closeFontModalFunc);
+        
+        // إغلاق النوافذ المنبثقة بالنقر خارجها
+        window.addEventListener('click', function(event) {
+            if (event.target === fontModal) {
+                closeFontModalFunc();
+            }
+        });
+        
+        // أحداث أزرار الخطوط
+        document.querySelectorAll('.font-option').forEach(option => {
+            option.addEventListener('click', function() {
+                changeFont(this.dataset.font);
+                closeFontModalFunc();
+            });
+        });
+        
+        // أحداث أزرار الخلفية
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const theme = this.dataset.theme;
+                changeTheme(theme);
+            });
+        });
+        
+        // أحداث الأزرار الأخرى
+        printBtn.addEventListener('click', printDocument);
+        clearBtn.addEventListener('click', clearEditor);
+        fullscreenBtn.addEventListener('click', toggleFullscreen);
+        
+        // حدث الخروج من وضع ملء الشاشة
+        document.addEventListener('fullscreenchange', handleFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+        document.addEventListener('msfullscreenchange', handleFullscreenChange);
+        
+        function handleFullscreenChange() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                isFullscreen = false;
+                fullscreenBtn.innerHTML = '<i class="fas fa-expand"></i><span>ملء الشاشة</span>';
+            }
+        }
+        
+        // تهيئة المحرر عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', initEditor);
+    </script>
+</body>
+</html>
